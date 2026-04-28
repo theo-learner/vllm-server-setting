@@ -1,0 +1,163 @@
+services:
+  vllm-gpu0:
+    image: vllm-qwen36:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vllm-qwen36-gpu0
+    ipc: host
+    shm_size: 8gb
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    environment:
+      - NCCL_P2P_DISABLE=1
+      - NCCL_IB_DISABLE=1
+      - NCCL_DEBUG=WARN
+    command:
+      - /vllm-env/bin/vllm
+      - serve
+      - Qwen/Qwen3.6-35B-A3B
+      - --tensor-parallel-size=1
+      - --gpu-memory-utilization=0.92
+      - --max-num-seqs=64
+      - --max-num-batched-tokens=32768
+      - --max-model-len=65536
+      - --reasoning-parser=qwen3
+      - --enable-auto-tool-choice
+      - --tool-call-parser=qwen3_coder
+      - --enable-prefix-caching
+      - --enable-chunked-prefill
+      - --async-scheduling
+      - --disable-log-stats
+      - --host=0.0.0.0
+      - --port=8000
+
+  vllm-gpu1:
+    image: vllm-qwen36:latest
+    container_name: vllm-qwen36-gpu1
+    ipc: host
+    shm_size: 8gb
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["1"]
+              capabilities: [gpu]
+    ports:
+      - "8001:8000"
+    restart: unless-stopped
+    environment:
+      - NCCL_P2P_DISABLE=1
+      - NCCL_IB_DISABLE=1
+      - NCCL_DEBUG=WARN
+    command:
+      - /vllm-env/bin/vllm
+      - serve
+      - Qwen/Qwen3.6-35B-A3B
+      - --tensor-parallel-size=1
+      - --gpu-memory-utilization=0.92
+      - --max-num-seqs=64
+      - --max-num-batched-tokens=32768
+      - --max-model-len=65536
+      - --reasoning-parser=qwen3
+      - --enable-auto-tool-choice
+      - --tool-call-parser=qwen3_coder
+      - --enable-prefix-caching
+      - --enable-chunked-prefill
+      - --async-scheduling
+      - --disable-log-stats
+      - --host=0.0.0.0
+      - --port=8000
+
+  vllm-gpu2:
+    image: vllm-qwen36:latest
+    container_name: vllm-qwen36-gpu2
+    ipc: host
+    shm_size: 8gb
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["2"]
+              capabilities: [gpu]
+    ports:
+      - "8002:8000"
+    restart: unless-stopped
+    environment:
+      - NCCL_P2P_DISABLE=1
+      - NCCL_IB_DISABLE=1
+      - NCCL_DEBUG=WARN
+    command:
+      - /vllm-env/bin/vllm
+      - serve
+      - Qwen/Qwen3.6-35B-A3B
+      - --tensor-parallel-size=1
+      - --gpu-memory-utilization=0.92
+      - --max-num-seqs=64
+      - --max-num-batched-tokens=32768
+      - --max-model-len=65536
+      - --reasoning-parser=qwen3
+      - --enable-auto-tool-choice
+      - --tool-call-parser=qwen3_coder
+      - --enable-prefix-caching
+      - --enable-chunked-prefill
+      - --async-scheduling
+      - --disable-log-stats
+      - --host=0.0.0.0
+      - --port=8000
+
+  vllm-gpu3:
+    image: vllm-qwen36:latest
+    container_name: vllm-qwen36-gpu3
+    ipc: host
+    shm_size: 8gb
+    volumes:
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["3"]
+              capabilities: [gpu]
+    ports:
+      - "8003:8000"
+    restart: unless-stopped
+    environment:
+      - NCCL_P2P_DISABLE=1
+      - NCCL_IB_DISABLE=1
+      - NCCL_DEBUG=WARN
+    command:
+      - /vllm-env/bin/vllm
+      - serve
+      - Qwen/Qwen3.6-35B-A3B
+      - --tensor-parallel-size=1
+      - --gpu-memory-utilization=0.92
+      - --max-num-seqs=64
+      - --max-num-batched-tokens=32768
+      - --max-model-len=65536
+      - --reasoning-parser=qwen3
+      - --enable-auto-tool-choice
+      - --tool-call-parser=qwen3_coder
+      - --enable-prefix-caching
+      - --enable-chunked-prefill
+      - --async-scheduling
+      - --disable-log-stats
+      - --host=0.0.0.0
+      - --port=8000

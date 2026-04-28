@@ -1,0 +1,94 @@
+# scenarios.yaml - 벤치마크 시나리오 정의 (참고용)
+# 이 파일은 문서용. 실제 측정은 scripts/*.sh 가 수행.
+# 시나리오 추가/수정 시 이 파일과 스크립트를 함께 갱신.
+
+scenarios:
+  warmup:
+    purpose: "페이지 캐시 + CUDA graph + JIT 워밍업"
+    input_len: 256
+    output_len: 64
+    num_prompts: 20
+    concurrency: [4]
+    target_metric: "n/a"
+
+  chat:
+    purpose: "채팅 워크로드 (TTFT 중심) - OpenClaw 단일 응답"
+    input_len: 512
+    output_len: 128
+    concurrency: [8, 16, 32, 64]
+    num_prompts_per_concurrency: 10  # concurrency * 10
+    target_metric: "P99 TTFT < 1000ms"
+    workload_match:
+      - OpenClaw 단일 에이전트 응답
+      - 일반 챗봇 인터랙션
+      - SentinAI 알림 메시지 생성
+
+  agent:
+    purpose: "에이전트 워크로드 (균형) - 시스템 프롬프트 + 컨텍스트 + 응답"
+    input_len: 2048
+    output_len: 512
+    concurrency: [4, 8, 16, 32]
+    num_prompts_per_concurrency: 8
+    target_metric: "TTFT < 2000ms AND tok/s > 80"
+    workload_match:
+      - OpenClaw 멀티 에이전트 (Julian/Simon/Beatrix/Dexter)
+      - SentinAI MCP tool calling
+      - Crime Detector 분석
+
+  coding:
+    purpose: "코딩 워크로드 (Tok/s 중심) - 긴 입출력"
+    input_len: 4096
+    output_len: 4096
+    concurrency: [2, 4, 8, 16]
+    num_prompts_per_concurrency: 4
+    target_metric: "tok/s > 100"
+    workload_match:
+      - cc-vault PRD 작성
+      - 큰 함수/모듈 코드 생성
+      - 코드베이스 리팩토링
+
+  longctx:
+    purpose: "Long context (prefill 비중 큼)"
+    input_len: 32768
+    output_len: 2048
+    concurrency: [1, 2, 4]
+    num_prompts_per_concurrency: 2
+    target_metric: "TTFT < 10000ms"
+    workload_match:
+      - 코드베이스 전체 분석
+      - 대용량 문서 요약
+      - TRH (Tokamak Rollup Hub) 트랜잭션 로그 분석
+    notes: "max-model-len이 65536 미만이면 input_len 줄여야 함"
+
+  gateway:
+    purpose: "LiteLLM 게이트웨이 경유 (실제 사용자 경로)"
+    input_len: 512
+    output_len: 128
+    concurrency: [8, 16, 32, 64]
+    target_metric: "직접 호출 대비 TTFT 증가 < 10%"
+    notes: "LITELLM_API_KEY 환경변수 필요"
+
+  per_endpoint:
+    purpose: "4 GPU 인스턴스 간 편차 검증"
+    input_len: 1024
+    output_len: 256
+    concurrency: [16]
+    num_prompts: 100
+    target_metric: "endpoint 간 tok/s 편차 < 5%"
+    notes: "편차 큰 GPU는 nvidia-smi로 thermal/power 확인"
+
+  goodput_chat:
+    purpose: "채팅 SLO 만족 saturation point 탐색"
+    input_len: 512
+    output_len: 128
+    request_rate: [5, 10, 20, 40, 80]
+    slo: "TTFT<1000ms, TPOT<50ms"
+    target_metric: "goodput >= 90% 만족하는 최대 rate"
+
+  goodput_coding:
+    purpose: "코딩 SLO 만족 saturation point 탐색"
+    input_len: 4096
+    output_len: 4096
+    request_rate: [1, 2, 4, 8]
+    slo: "TTFT<3000ms, TPOT<100ms"
+    target_metric: "goodput >= 90% 만족하는 최대 rate"
